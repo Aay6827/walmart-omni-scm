@@ -41,7 +41,7 @@
   <div id="excel" class="panel">
     <h2>Excel (.xlsx) &amp; Exported CSV Multi-Dashboard</h2>
     <p class="note">Select an <code>.xlsx</code> file (or load <code>../data/exports/inventory.csv</code>) and click a summary card or row to inspect filtered details.</p>
-    <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" />
+    <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" /> <label for="sheetSelect" class="note" style="margin-left:8px;">Sheet:</label> <select id="sheetSelect" onchange="switchSheet()" style="padding:8px 10px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:6px;"></select>
     <button class="tab-btn" onclick="loadExportCsv('../data/exports/inventory.csv')">Load inventory.csv</button>
     <button class="tab-btn" onclick="loadExportCsv('../data/exports/orders.csv')">Load orders.csv</button>
     <button class="tab-btn" onclick="loadExportCsv('../data/exports/reorder_recommendations.csv')">Load reorder_recommendations.csv</button>
@@ -71,6 +71,25 @@
 
   <script>
     let currentRows = [];
+    let activeWorkbook = null;
+
+    function populateSheetDropdown(wb) {
+      activeWorkbook = wb;
+      const sel = document.getElementById('sheetSelect');
+      if (!sel) return;
+      sel.innerHTML = wb.SheetNames.map(name => '<option value="' + name + '">' + name + '</option>').join('');
+      if (wb.SheetNames.length > 0) {
+        switchSheet();
+      }
+    }
+
+    function switchSheet() {
+      const sel = document.getElementById('sheetSelect');
+      if (!activeWorkbook || !sel || !sel.value) return;
+      const ws = activeWorkbook.Sheets[sel.value];
+      currentRows = XLSX.utils.sheet_to_json(ws);
+      renderExcelRows(currentRows);
+    }
 
     function showTab(id, btn) {
       document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
@@ -120,8 +139,7 @@
       const text = await res.text();
       const wb = XLSX.read(text, { type: 'string' });
       const firstSheet = wb.Sheets[wb.SheetNames[0]];
-      currentRows = XLSX.utils.sheet_to_json(firstSheet);
-      renderExcelRows(currentRows);
+      populateSheetDropdown(wb);
     }
 
     document.getElementById('excelInput').addEventListener('change', async (e) => {
@@ -130,8 +148,7 @@
       const buf = await file.arrayBuffer();
       const wb = XLSX.read(buf, { type: 'array' });
       const firstSheet = wb.Sheets[wb.SheetNames[0]];
-      currentRows = XLSX.utils.sheet_to_json(firstSheet);
-      renderExcelRows(currentRows);
+      populateSheetDropdown(wb);
     });
 
     async function loadLive() {
