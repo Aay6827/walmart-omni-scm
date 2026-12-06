@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: walmart-omni-scm
+    orgId: 1
+    folder: Walmart Omni SCM
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /etc/grafana/provisioning/dashboards
