@@ -1,46 +1,115 @@
 {
-  "title": "Walmart Omni SCM Overview",
-  "uid": "walmart-omni-scm-overview",
-  "timezone": "browser",
-  "schemaVersion": 39,
-  "version": 1,
-  "refresh": "10s",
-  "panels": [
-    {
-      "id": 1,
-      "title": "Orders Created Total",
-      "type": "stat",
-      "gridPos": { "h": 6, "w": 8, "x": 0, "y": 0 },
-      "targets": [
-        {
-          "expr": "sum(omni_orders_created_total)",
-          "refId": "A"
-        }
-      ]
-    },
-    {
-      "id": 2,
-      "title": "Stock Deductions Total",
-      "type": "stat",
-      "gridPos": { "h": 6, "w": 8, "x": 8, "y": 0 },
-      "targets": [
-        {
-          "expr": "sum(omni_stock_deductions_total)",
-          "refId": "A"
-        }
-      ]
-    },
-    {
-      "id": 3,
-      "title": "Low Stock Alerts Total",
-      "type": "stat",
-      "gridPos": { "h": 6, "w": 8, "x": 16, "y": 0 },
-      "targets": [
-        {
-          "expr": "sum(omni_low_stock_alerts_total)",
-          "refId": "A"
-        }
-      ]
-    }
-  ]
+    "title":  "Walmart Omni SCM Overview",
+    "uid":  "walmart-omni-scm-overview",
+    "timezone":  "browser",
+    "schemaVersion":  39,
+    "version":  1,
+    "refresh":  "10s",
+    "panels":  [
+                   {
+                       "id":  1,
+                       "title":  "Orders Created Total",
+                       "type":  "stat",
+                       "gridPos":  {
+                                       "h":  6,
+                                       "w":  8,
+                                       "x":  0,
+                                       "y":  0
+                                   },
+                       "targets":  [
+                                       {
+                                           "expr":  "sum(omni_orders_created_total)",
+                                           "refId":  "A"
+                                       }
+                                   ]
+                   },
+                   {
+                       "id":  2,
+                       "title":  "Stock Deductions Total",
+                       "type":  "stat",
+                       "gridPos":  {
+                                       "h":  6,
+                                       "w":  8,
+                                       "x":  8,
+                                       "y":  0
+                                   },
+                       "targets":  [
+                                       {
+                                           "expr":  "sum(omni_stock_deductions_total)",
+                                           "refId":  "A"
+                                       }
+                                   ]
+                   },
+                   {
+                       "id":  3,
+                       "title":  "Low Stock Alerts Total",
+                       "type":  "stat",
+                       "gridPos":  {
+                                       "h":  6,
+                                       "w":  8,
+                                       "x":  16,
+                                       "y":  0
+                                   },
+                       "targets":  [
+                                       {
+                                           "expr":  "sum(omni_low_stock_alerts_total)",
+                                           "refId":  "A"
+                                       }
+                                   ]
+                   },
+                   {
+                       "id":  4,
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "ops"
+                                                        }
+                                       },
+                       "gridPos":  {
+                                       "y":  6,
+                                       "w":  12,
+                                       "x":  0,
+                                       "h":  8
+                                   },
+                       "targets":  [
+                                       {
+                                           "legendFormat":  "orders/min",
+                                           "expr":  "sum(rate(omni_orders_created_total[1m])) * 60",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "PBFA97CFB590B2093"
+                                      },
+                       "type":  "timeseries",
+                       "title":  "Orders Created Rate (per min)"
+                   },
+                   {
+                       "id":  5,
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "ops"
+                                                        }
+                                       },
+                       "gridPos":  {
+                                       "y":  6,
+                                       "w":  12,
+                                       "x":  12,
+                                       "h":  8
+                                   },
+                       "targets":  [
+                                       {
+                                           "legendFormat":  "deductions/min",
+                                           "expr":  "sum(rate(omni_stock_deductions_total[1m])) * 60",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "PBFA97CFB590B2093"
+                                      },
+                       "type":  "timeseries",
+                       "title":  "Stock Deductions Rate (per min)"
+                   }
+               ]
 }
