@@ -1,0 +1,32 @@
+name: walmart-omni-scm CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies and run unit tests
+        run: |
+          pip install --upgrade pip
+          pip install -r services/order-api/requirements.txt -r services/inventory-scm/requirements.txt -r services/forecast-ai/requirements.txt
+          PYTHONPATH=services/order-api pytest services/order-api/tests -q
+          PYTHONPATH=services/inventory-scm pytest services/inventory-scm/tests -q
+          PYTHONPATH=services/forecast-ai pytest services/forecast-ai/tests -q
+
+      - name: Validate Docker Compose config
+        run: |
+          cp .env.example .env
+          docker compose --env-file .env -f infra/docker-compose.yml config > /dev/null
