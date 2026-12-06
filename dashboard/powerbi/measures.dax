@@ -1,0 +1,17 @@
+Flagged SKUs Count =
+CALCULATE(
+    COUNTROWS('inventory'),
+    'inventory'[replenishment_needed] = "True"
+)
+
+Total Replenishment Gap =
+SUMX(
+    FILTER('inventory', 'inventory'[replenishment_needed] = "True"),
+    MAX(0, 'inventory'[reorder_point] - 'inventory'[on_hand])
+)
+
+Stock vs AI ROP Delta =
+SUM('inventory'[on_hand]) - SUM('reorder_recommendations'[recommended_reorder_point])
+
+Confirmed Orders Count =
+DISTINCTCOUNT('orders'[order_id])

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Walmart Omni SCM — Live Ops View</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; background: #0f172a; color: #e2e8f0; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+    .card { background: #1e293b; padding: 16px; border-radius: 8px; }
+    .val { font-size: 28px; font-weight: bold; color: #38bdf8; }
+    table { width: 100%; border-collapse: collapse; background: #1e293b; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid #334155; text-align: left; font-size: 13px; }
+    .warn { color: #f87171; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Walmart Omni SCM — Live Inventory & Orders</h1>
+  <div class="grid">
+    <div class="card"><div>Orders</div><div id="orderCount" class="val">-</div></div>
+    <div class="card"><div>Inventory SKUs</div><div id="skuCount" class="val">-</div></div>
+    <div class="card"><div>Replenishment Needed</div><div id="lowCount" class="val">-</div></div>
+  </div>
+  <table>
+    <thead><tr><th>Store</th><th>SKU</th><th>On Hand</th><th>Reorder Point</th><th>Status</th></tr></thead>
+    <tbody id="invBody"></tbody>
+  </table>
+  <script>
+    async function load() {
+      const [ordRes, invRes] = await Promise.all([
+        fetch("http://localhost:8001/orders"),
+        fetch("http://localhost:8002/inventory")
+      ]);
+      const ordData = await ordRes.json();
+      const invData = await invRes.json();
+      const orders = ordData.orders || ordData || [];
+      const items = invData.items || invData.inventory || invData || [];
+      document.getElementById("orderCount").textContent = orders.length;
+      document.getElementById("skuCount").textContent = items.length;
+      document.getElementById("lowCount").textContent = items.filter(x => x.replenishment_needed).length;
+      document.getElementById("invBody").innerHTML = items.slice(0, 50).map(r => `
+        <tr>
+          <td>${r.store_id}</td>
+          <td>${r.sku_id}</td>
+          <td>${r.on_hand}</td>
+          <td>${r.reorder_point}</td>
+          <td class="${r.replenishment_needed ? "warn" : ""}">${r.replenishment_needed ? "LOW STOCK" : "OK"}</td>
+        </tr>
+      `).join("");
+    }
+    load();
+  </script>
+</body>
+</html>
